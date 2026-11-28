@@ -236,7 +236,7 @@ function stageTests() {
       `TypeScript test count dropped to ${summary.tests}, expected at least ${MIN_TYPESCRIPT_TESTS}`,
     );
   }
-  return { detail: `${files.length} files, ${summary.pass}/${summary.tests} tests passed` };
+  return { detail: `${files.length} files, ${summary.pass}/${summary.tests} tests passed; ${summary.skipped} platform-specific skips` };
 }
 
 function stageWebTests() {
@@ -402,7 +402,7 @@ function requireEntry(entries, required, label) {
 }
 
 function validateTarballEntries(entries) {
-  const allowedTop = new Set(['package.json', 'README.md', 'LICENSE', 'dist']);
+  const allowedTop = new Set(['package.json', 'README.md', 'README.zh-CN.md', 'LICENSE', 'dist']);
   const forbidden = /(^|\/)(?:\.env(?:\..*)?|\.npmrc|kaggle\.json|id_rsa|credentials\.json|node_modules)(?:\/|$)/i;
   for (const entry of entries) {
     if (entry === 'package' || entry === 'package/') {
