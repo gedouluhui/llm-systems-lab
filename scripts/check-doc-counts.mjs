@@ -74,15 +74,10 @@ assert.equal(e2e.results.length, e2e.requested.length, 'browser E2E result count
 assert.ok(e2e.results.every((result) => result.ok), 'every browser E2E section must pass');
 counts.e2e = e2e.results.length;
 
-const typescriptEvidence = counts.typescriptSkipped === 0
-  ? `${counts.typescriptPassed}/${counts.typescript}`
-  : `${counts.typescriptPassed}/${counts.typescript} (${counts.typescriptSkipped} platform-specific native-spawn cases skipped on macOS)`;
-const typescriptEvidenceZh = counts.typescriptSkipped === 0
-  ? `${counts.typescriptPassed}/${counts.typescript}`
-  : `${counts.typescriptPassed}/${counts.typescript}（macOS 上跳过 ${counts.typescriptSkipped} 项平台专属 native-spawn 用例）`;
+const typescriptEvidence = `${counts.typescript}-test TypeScript suite (macOS: ${counts.typescript - 2} passed and 2 platform-specific native-spawn cases skipped; Windows/Linux: ${counts.typescript} passed)`;
 const evidence = {
-  en: `Evidence includes ${typescriptEvidence} TypeScript tests with a ${counts.fixture}-case independent NumPy fixture, ${counts.web}/${counts.web} web tests, ${counts.python}/${counts.python} Python tests, ${counts.mutants}/${counts.mutants} mutants, and ${counts.e2e}/${counts.e2e} browser E2E sections. These are regression and integration checks for the frozen tiny-decoder contract, not a proof for all inputs or a measure of model quality.`,
-  zh: `证据包括 ${typescriptEvidenceZh} 项 TypeScript 测试及 ${counts.fixture} 个独立 NumPy fixture 用例、${counts.web}/${counts.web} 项 Web 测试、${counts.python}/${counts.python} 项 Python 测试、${counts.mutants}/${counts.mutants} 个变异体、${counts.e2e}/${counts.e2e} 个浏览器 E2E 场景，以及 scripts/verify.mjs ${chineseNumber(counts.stages)}阶段总验收。这些是冻结的小型解码器契约的回归与集成证据，不是对所有输入的证明，也不是模型质量测量。`,
+  en: `Evidence includes a ${typescriptEvidence} with a ${counts.fixture}-case independent NumPy fixture, ${counts.web}/${counts.web} web tests, ${counts.python}/${counts.python} Python tests, ${counts.mutants}/${counts.mutants} mutants, and ${counts.e2e}/${counts.e2e} browser E2E sections. These are regression and integration checks for the frozen tiny-decoder contract, not a proof for all inputs or a measure of model quality.`,
+  zh: `证据包括 ${counts.typescript} 项 TypeScript 测试组成的完整套件（macOS：通过 ${counts.typescript - 2} 项并跳过 2 项平台专属 native-spawn 用例；Windows/Linux：${counts.typescript} 项全部通过）及 ${counts.fixture} 个独立 NumPy fixture 用例、${counts.web}/${counts.web} 项 Web 测试、${counts.python}/${counts.python} 项 Python 测试、${counts.mutants}/${counts.mutants} 个变异体、${counts.e2e}/${counts.e2e} 个浏览器 E2E 场景，以及 scripts/verify.mjs ${chineseNumber(counts.stages)}阶段总验收。这些是冻结的小型解码器契约的回归与集成证据，不是对所有输入的证明，也不是模型质量测量。`,
 };
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];

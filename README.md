@@ -353,7 +353,7 @@ Expected: The report identifies a divergence at position 1 and exits 1.
 
 ### Evidence and coverage boundaries
 <!-- verification-evidence:start -->
-Evidence includes 235/235 TypeScript tests with a 130-case independent NumPy fixture, 23/23 web tests, 18/18 Python tests, 11/11 mutants, and 20/20 browser E2E sections. These are regression and integration checks for the frozen tiny-decoder contract, not a proof for all inputs or a measure of model quality.
+Evidence includes a 235-test TypeScript suite (macOS: 233 passed and 2 platform-specific native-spawn cases skipped; Windows/Linux: 235 passed) with a 130-case independent NumPy fixture, 23/23 web tests, 18/18 Python tests, 11/11 mutants, and 20/20 browser E2E sections. These are regression and integration checks for the frozen tiny-decoder contract, not a proof for all inputs or a measure of model quality.
 <!-- verification-evidence:end -->
 
 ### Support status

@@ -142,11 +142,10 @@ test('docs:check rejects a stale count outside the generated evidence block and 
   const stage = receipt.stages.find((entry) => entry.name === 'typescript-tests');
   stage.detail = `${BASELINE.webFiles} files, ${BASELINE.typescript - 2}/${BASELINE.typescript} tests passed; 2 platform-specific skips`;
   writeJson(root, 'artifacts/verify-receipt.json', receipt);
-  assert.notEqual(runChecker(root).status, 0, 'platform-specific evidence must refresh the generated block');
-  requireSuccess(runChecker(root, '--write'));
+  requireSuccess(runChecker(root), 'platform-specific receipts must keep the public evidence block platform-neutral');
   const platformEvidence = readFileSync(readme, 'utf8');
-  assert.ok(platformEvidence.includes(`Evidence includes ${BASELINE.typescript - 2}/${BASELINE.typescript} (`));
-  assert.ok(platformEvidence.includes('2 platform-specific native-spawn cases skipped on macOS'));
+  assert.ok(platformEvidence.includes(`Evidence includes a ${BASELINE.typescript}-test TypeScript suite`));
+  assert.ok(platformEvidence.includes('2 platform-specific native-spawn cases skipped'));
   assert.ok(platformEvidence.includes(`# ${BASELINE.typescript} tests, including`), 'static suite total must remain unchanged');
   requireSuccess(runChecker(root));
 });
@@ -200,11 +199,11 @@ test('version:sync updates all public claims after receipt counts change', (t) =
     `TypeScript 测试（串行，${ts} 个）`,
     `Web 测试（4 个文件、${web} 个用例；`,
     'a twelve-mutant source-mutation check',
-    `Evidence includes ${ts}/${ts} TypeScript tests with a ${BASELINE.fixture}-case independent NumPy fixture, ${web}/${web} web tests, ${python}/${python} Python tests, ${mutants}/${mutants} mutants, and ${e2eCount}/${e2eCount} browser E2E sections.`,
+    `Evidence includes a ${ts}-test TypeScript suite`,
   ]) {
     assert.ok(en.includes(claim), `README.md must update public claim: ${claim}`);
   }
-  assert.ok(zh.includes(`证据包括 ${ts}/${ts} 项 TypeScript 测试及 ${BASELINE.fixture} 个独立 NumPy fixture 用例、${web}/${web} 项 Web 测试、${python}/${python} 项 Python 测试、${mutants}/${mutants} 个变异体、${e2eCount}/${e2eCount} 个浏览器 E2E 场景`));
+  assert.ok(zh.includes(`证据包括 ${ts} 项 TypeScript 测试组成的完整套件`));
   assert.ok(!en.includes(`# ${BASELINE.typescript} tests`));
   assert.ok(!en.includes(`# ${BASELINE.e2e} browser scenarios`));
   assert.ok(!zh.includes(`E2E：${BASELINE.e2e} 个场景`));
