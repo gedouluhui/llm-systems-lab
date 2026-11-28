@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Record allowed macOS native-spawn skips explicitly in verification evidence instead of misclassifying them as failed TypeScript tests.
+
 ## 0.1.0-a1 — 2026-11-28
 
 - Align public governance, bilingual quickstarts, issue templates, and documentation validation.

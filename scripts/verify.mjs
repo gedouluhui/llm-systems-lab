@@ -236,7 +236,7 @@ function stageTests() {
       `TypeScript test count dropped to ${summary.tests}, expected at least ${MIN_TYPESCRIPT_TESTS}`,
     );
   }
-  return { detail: `${files.length} files, ${summary.pass}/${summary.tests} tests passed` };
+  return { detail: `${files.length} files, ${summary.pass}/${summary.tests} tests passed; ${summary.skipped} platform-specific skips` };
 }
 
 function stageWebTests() {

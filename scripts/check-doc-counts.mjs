@@ -32,6 +32,16 @@ function ratio(detail, pattern, label) {
   return Number(match[2] ?? match[1]);
 }
 
+function typescriptRatio(detail) {
+  const match = /(\d+)\/(\d+) tests passed(?:; (\d+) platform-specific skips)?/.exec(detail);
+  assert.ok(match, `TypeScript tests are missing from verification detail: ${detail}`);
+  const passed = Number(match[1]);
+  const total = Number(match[2]);
+  const skipped = Number(match[3] ?? 0);
+  assert.equal(passed + skipped, total, `TypeScript passed plus platform skips must equal total: ${detail}`);
+  return { passed, total, skipped };
+}
+
 const versionSource = read('src/version.ts');
 const versionMatch = /export const ENGINE_VERSION = '([^']+)';/.exec(versionSource);
 assert.ok(versionMatch, 'src/version.ts must export a literal ENGINE_VERSION');
@@ -40,9 +50,12 @@ const version = versionMatch[1];
 const receipt = JSON.parse(read('artifacts/verify-receipt.json'));
 assert.equal(receipt.ok, true, 'verification receipt must pass');
 const typescriptDetail = requiredStage(receipt, 'typescript-tests');
+const typescript = typescriptRatio(typescriptDetail);
 const webDetail = requiredStage(receipt, 'web-tests');
 const counts = {
-  typescript: ratio(typescriptDetail, /(\d+)\/(\d+) tests passed/, 'TypeScript tests'),
+  typescript: typescript.total,
+  typescriptPassed: typescript.passed,
+  typescriptSkipped: typescript.skipped,
   web: ratio(webDetail, /(\d+)\/(\d+) web tests passed/, 'web tests'),
   python: ratio(requiredStage(receipt, 'python-reference-tests'), /^(\d+) tests passed$/, 'Python tests'),
   mutants: ratio(requiredStage(receipt, 'source-mutation'), /(\d+)\/(\d+) mutants caught/, 'mutants'),
@@ -61,9 +74,15 @@ assert.equal(e2e.results.length, e2e.requested.length, 'browser E2E result count
 assert.ok(e2e.results.every((result) => result.ok), 'every browser E2E section must pass');
 counts.e2e = e2e.results.length;
 
+const typescriptEvidence = counts.typescriptSkipped === 0
+  ? `${counts.typescriptPassed}/${counts.typescript}`
+  : `${counts.typescriptPassed}/${counts.typescript} (${counts.typescriptSkipped} platform-specific native-spawn cases skipped on macOS)`;
+const typescriptEvidenceZh = counts.typescriptSkipped === 0
+  ? `${counts.typescriptPassed}/${counts.typescript}`
+  : `${counts.typescriptPassed}/${counts.typescript}（macOS 上跳过 ${counts.typescriptSkipped} 项平台专属 native-spawn 用例）`;
 const evidence = {
-  en: `Evidence includes ${counts.typescript}/${counts.typescript} TypeScript tests with a ${counts.fixture}-case independent NumPy fixture, ${counts.web}/${counts.web} web tests, ${counts.python}/${counts.python} Python tests, ${counts.mutants}/${counts.mutants} mutants, and ${counts.e2e}/${counts.e2e} browser E2E sections. These are regression and integration checks for the frozen tiny-decoder contract, not a proof for all inputs or a measure of model quality.`,
-  zh: `证据包括 ${counts.typescript}/${counts.typescript} 项 TypeScript 测试及 ${counts.fixture} 个独立 NumPy fixture 用例、${counts.web}/${counts.web} 项 Web 测试、${counts.python}/${counts.python} 项 Python 测试、${counts.mutants}/${counts.mutants} 个变异体、${counts.e2e}/${counts.e2e} 个浏览器 E2E 场景，以及 scripts/verify.mjs ${chineseNumber(counts.stages)}阶段总验收。这些是冻结的小型解码器契约的回归与集成证据，不是对所有输入的证明，也不是模型质量测量。`,
+  en: `Evidence includes ${typescriptEvidence} TypeScript tests with a ${counts.fixture}-case independent NumPy fixture, ${counts.web}/${counts.web} web tests, ${counts.python}/${counts.python} Python tests, ${counts.mutants}/${counts.mutants} mutants, and ${counts.e2e}/${counts.e2e} browser E2E sections. These are regression and integration checks for the frozen tiny-decoder contract, not a proof for all inputs or a measure of model quality.`,
+  zh: `证据包括 ${typescriptEvidenceZh} 项 TypeScript 测试及 ${counts.fixture} 个独立 NumPy fixture 用例、${counts.web}/${counts.web} 项 Web 测试、${counts.python}/${counts.python} 项 Python 测试、${counts.mutants}/${counts.mutants} 个变异体、${counts.e2e}/${counts.e2e} 个浏览器 E2E 场景，以及 scripts/verify.mjs ${chineseNumber(counts.stages)}阶段总验收。这些是冻结的小型解码器契约的回归与集成证据，不是对所有输入的证明，也不是模型质量测量。`,
 };
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];

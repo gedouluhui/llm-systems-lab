@@ -137,6 +137,18 @@ test('docs:check rejects a stale count outside the generated evidence block and 
   requireSuccess(runChecker(root, '--write'));
   assert.ok(readFileSync(readme, 'utf8').includes(current[0]));
   requireSuccess(runChecker(root));
+
+  const receipt = readJson(root, 'artifacts/verify-receipt.json');
+  const stage = receipt.stages.find((entry) => entry.name === 'typescript-tests');
+  stage.detail = `${BASELINE.webFiles} files, ${BASELINE.typescript - 2}/${BASELINE.typescript} tests passed; 2 platform-specific skips`;
+  writeJson(root, 'artifacts/verify-receipt.json', receipt);
+  assert.notEqual(runChecker(root).status, 0, 'platform-specific evidence must refresh the generated block');
+  requireSuccess(runChecker(root, '--write'));
+  const platformEvidence = readFileSync(readme, 'utf8');
+  assert.ok(platformEvidence.includes(`Evidence includes ${BASELINE.typescript - 2}/${BASELINE.typescript} (`));
+  assert.ok(platformEvidence.includes('2 platform-specific native-spawn cases skipped on macOS'));
+  assert.ok(platformEvidence.includes(`# ${BASELINE.typescript} tests, including`), 'static suite total must remain unchanged');
+  requireSuccess(runChecker(root));
 });
 
 test('version:sync updates all public claims after receipt counts change', (t) => {
