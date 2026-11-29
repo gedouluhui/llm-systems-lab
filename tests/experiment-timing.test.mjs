@@ -8,11 +8,11 @@ import { FAULTS } from '../dist/packages/contracts/index.js';
 
 const inputFor = (fault = 'none') => ({ schemaVersion: 1, seed: 7, tokens: [1, 4, 2, 8, 3, 9], fault });
 const hashes = [
-  '5bd1df73b8ea7bc0cc8f56ea6cae8ed3ace0069dae345f9c67347da54ff5382e',
-  '7d03f7dc46d5f343305c29ced1adb74f220e32493f21b06d4ec2e2cefecdef00',
-  '903ec24e66d4b1a1aadc104476e6b6b13d40954523bbb4463e4144eeab5efd33',
-  '3c973944cffdaedb8eb6ccc0c604df8365456ea2a22f74e1e3b56f96bd12cadc',
-  '1c6e86d974eb43a20cab4fea3d1c322e26de1f7df68f230d101754d76d773bb7',
+  '44bb108df5c07526de828bd9fd680ab0fc712a51c119ff485af14a20fca0d28e',
+  'b95b1f992404e5f2a667dd4417203abe92ba69e398d240c7f3a7896e557232fe',
+  'e97de8724b4b173e78e62e154fed9600ae7be1c6954c40f0070a3d11b777327e',
+  'ea074d6fb76132ef5dea04a651d22f11d0eb9a43eb35f36dc174fcfbc47cafec',
+  '98573eecea7444964cf1b522c5a2d4419dec6e52bedbc9d3d57de8373052c6e6',
 ];
 function timedRunner() {
   assert.equal(typeof core.runTimedExperiment, 'function', 'core must export runTimedExperiment');

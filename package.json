@@ -1,7 +1,6 @@
 {
   "name": "llm-systems-lab",
-  "version": "0.1.0-a1",
-  "private": true,
+  "version": "0.1.0-a2",
   "description": "A tiny decoder that turns LLM inference correctness into executable evidence: independent NumPy reference, KV-cache faults, and a static browser lab.",
   "license": "MIT",
   "repository": {
@@ -24,6 +23,16 @@
     "education"
   ],
   "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js",
+      "default": "./dist/src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "engines": {
     "node": ">=22.18.0"
   },
@@ -37,6 +46,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
     "build:web": "node scripts/build-web.mjs",
     "serve:web": "node scripts/serve-web.mjs",
     "demo": "node dist/src/cli.js demo",

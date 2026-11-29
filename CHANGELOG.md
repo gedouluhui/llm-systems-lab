@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-a2 — 2026-11-30
 
+- Publish a typed ESM package root with bundled declarations and an offline packed-consumer contract.
 - Record allowed macOS native-spawn skips explicitly in verification evidence instead of misclassifying them as failed TypeScript tests.
+
+## Unreleased
 
 ## 0.1.0-a1 — 2026-11-28
 

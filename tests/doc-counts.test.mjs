@@ -97,7 +97,9 @@ function makeSandbox(t) {
 test('version:sync propagates a canonical-only version bump to every public projection', (t) => {
   const root = makeSandbox(t);
   const versionFile = path.join(root, 'src/version.ts');
-  writeFileSync(versionFile, readFileSync(versionFile, 'utf8').replace('0.1.0-a1', '0.1.0-a2'));
+  const currentVersion = readFileSync(versionFile, 'utf8').match(/ENGINE_VERSION = '([^']+)'/)[1];
+  const nextVersion = currentVersion === '0.1.0-a2' ? '0.1.0-a3' : '0.1.0-a2';
+  writeFileSync(versionFile, readFileSync(versionFile, 'utf8').replace(currentVersion, nextVersion));
 
   const before = PUBLIC_DOCS.map((relative) => readFileSync(path.join(root, relative), 'utf8'));
   const rejected = runChecker(root);
@@ -109,13 +111,13 @@ test('version:sync propagates a canonical-only version bump to every public proj
   );
 
   requireSuccess(runChecker(root, '--write'));
-  assert.equal(readJson(root, 'package.json').version, '0.1.0-a2');
-  assert.equal(readJson(root, 'package-lock.json').version, '0.1.0-a2');
-  assert.equal(readJson(root, 'package-lock.json').packages[''].version, '0.1.0-a2');
+  assert.equal(readJson(root, 'package.json').version, nextVersion);
+  assert.equal(readJson(root, 'package-lock.json').version, nextVersion);
+  assert.equal(readJson(root, 'package-lock.json').packages[''].version, nextVersion);
   for (const relative of PUBLIC_DOCS) {
     const text = readFileSync(path.join(root, relative), 'utf8');
-    assert.ok(text.includes('0.1.0-a2'), `${relative} must contain the new canonical version`);
-    assert.ok(!text.includes('0.1.0-a1'), `${relative} must not retain the old version`);
+    assert.ok(text.includes(nextVersion), `${relative} must contain the new canonical version`);
+    assert.ok(!text.includes(currentVersion), `${relative} must not retain the old version`);
   }
   requireSuccess(runChecker(root));
 });

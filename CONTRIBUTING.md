@@ -11,7 +11,7 @@ This is a small, evidence-first teaching project. Bug reports and focused pull r
 
 ## Development setup
 
-Supported version: **0.1.0-a1** with Node.js >= 22.18.0. Python 3 with NumPy is required only for the independent reference tests.
+Supported version: **0.1.0-a2** with Node.js >= 22.18.0. Python 3 with NumPy is required only for the independent reference tests.
 
 ```sh
 npm install
