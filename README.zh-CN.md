@@ -8,8 +8,22 @@
 把小型 LLM 推理系统的数值正确性变成可执行证据，覆盖全前缀解码、增量 KV 缓存、故障注入和逻辑分页记账。
 
 ### 安装
+
+从源码检出安装开发与测试依赖：
+
 ```sh
 npm install
+npm run build
+```
+
+若只消费包 API，可在仓库运行 `npm pack`，再在消费项目执行 `npm install /path/to/llm-systems-lab-0.1.0-a1.tgz`，然后从 `llm-systems-lab` 导入。这是本地 tarball 安装流程，不表示已经发布到 npm registry。
+
+```ts
+import { runExperiment, type ExperimentInput } from 'llm-systems-lab';
+
+const input: ExperimentInput = { schemaVersion: 1, seed: 7, tokens: [1, 4, 2], fault: 'none' };
+const report = await runExperiment(input);
+console.log(report.comparison.passes); // true
 ```
 
 ### 成功命令
@@ -26,7 +40,7 @@ npm run build && node dist/src/cli.js run --seed 7 --tokens 1,4,2,8,3,9 --fault 
 
 ### 证据与覆盖边界
 <!-- verification-evidence:start -->
-证据包括 235 项 TypeScript 测试组成的完整套件（macOS：通过 233 项并跳过 2 项平台专属 native-spawn 用例；Windows/Linux：235 项全部通过）及 130 个独立 NumPy fixture 用例、23/23 项 Web 测试、18/18 项 Python 测试、11/11 个变异体、20/20 个浏览器 E2E 场景，以及 scripts/verify.mjs 八阶段总验收。这些是冻结的小型解码器契约的回归与集成证据，不是对所有输入的证明，也不是模型质量测量。
+证据包括 236 项 TypeScript 测试组成的完整套件（macOS：通过 234 项并跳过 2 项平台专属 native-spawn 用例；Windows/Linux：236 项全部通过）及 130 个独立 NumPy fixture 用例、23/23 项 Web 测试、18/18 项 Python 测试、11/11 个变异体、20/20 个浏览器 E2E 场景，以及 scripts/verify.mjs 八阶段总验收。这些是冻结的小型解码器契约的回归与集成证据，不是对所有输入的证明，也不是模型质量测量。
 <!-- verification-evidence:end -->
 
 ### 支持状态

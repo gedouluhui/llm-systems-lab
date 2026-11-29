@@ -51,7 +51,7 @@
 ```bash
 npm install
 npm run build
-npm test                     # 235 个测试，含 130 用例跨语言参考比对
+npm test                     # 236 个测试，含 130 用例跨语言参考比对
 
 # 人读演示：正常路径通过，三种分歧故障都在 position 1 被抓到
 node dist/src/cli.js demo
@@ -92,6 +92,37 @@ node dist/src/cli.js replay report.json
 ```
 
 `replay` 只接受不超过 1 MiB 的普通文件，并校验 `schemaVersion`、`engineVersion`、模型 ID、权重指纹和输入形状；记录的结果字段会被重新计算覆盖。
+
+### 包 API 与本地安装
+
+包提供 ESM 根入口和随包分发的 TypeScript 声明；无需导入 `dist` 深层路径。先在仓库中打包（`prepack` 会自动构建），再在消费项目中安装生成的 tarball：
+
+```bash
+# 仓库中：生成 llm-systems-lab-0.1.0-a1.tgz
+npm pack
+
+# 消费项目中：按实际 tarball 路径安装，无需发布到 npm registry
+npm install /path/to/llm-systems-lab-0.1.0-a1.tgz
+```
+
+```ts
+import {
+  runExperiment,
+  type ExperimentInput,
+  type ExperimentResult,
+} from 'llm-systems-lab';
+
+const input: ExperimentInput = {
+  schemaVersion: 1,
+  seed: 7,
+  tokens: [1, 4, 2],
+  fault: 'none',
+};
+const report: ExperimentResult = await runExperiment(input);
+console.log(report.comparison.passes); // true
+```
+
+根入口还公开 `LightExperimentResult`、`ExperimentOptions`、`FaultMode`、`LabError`、`MODEL_SPEC`、`FAULTS` 和 `PagePool` 等现有公共契约。轻量报告可使用 `runExperiment(input, { detail: 'light', topK: 5 })`，并由重载推断返回类型。这里的安装示例使用本地 tarball，不表示已经发布到 npm registry。
 
 ### 浏览器教学界面
 
@@ -151,7 +182,7 @@ node dist/src/cli.js replay report.json
 ### KV 分页模拟器
 
 ```js
-import { PagePool } from './dist/packages/simulator/index.js';
+import { PagePool } from 'llm-systems-lab';
 
 const pool = new PagePool(16, 4); // 每页 16 token，共 4 页
 pool.append('a', 32);             // 2 页
@@ -179,7 +210,7 @@ npm run e2e:web
 
 1. TypeScript 构建
 2. Web 构建：编译浏览器代码，校验 2 MiB 预算、HTML shell 中必需的 CSP 指令与无绝对 URL（这是必需的指令级检查，不是“CSP 无法被削弱”的穷举证明；同源与无控制台错误由浏览器 E2E 单独断言）
-3. 全部 TypeScript 测试（串行，235 个）
+3. 全部 TypeScript 测试（串行，236 个）
 4. Web 测试（4 个文件、23 个用例；零文件或数量下降都会失败）
 5. Python 参考自测
 6. fixture 溯源（源码哈希、模型 ID、schema、用例数）
@@ -261,7 +292,7 @@ Real build, headless Edge 157 at 1280×900; not mockups. Environment and limits 
 ```bash
 npm install
 npm run build
-npm test                     # 235 tests, including the 130-case cross-language comparison
+npm test                     # 236 tests, including the 130-case cross-language comparison
 node dist/src/cli.js demo
 node dist/src/cli.js run --seed 7 --tokens 1,4,2,8,3,9
 node dist/src/cli.js run --seed 7 --tokens 1,4,2,8,3,9 --fault cache-overwrite
@@ -275,6 +306,37 @@ npm run e2e:web              # 20 browser scenarios, isolated temporary browser 
 ```
 
 `run` prints one line of stable JSON and exits 0 on numerical agreement, 1 on divergence, and 2 on invalid input. `replay` re-runs the recorded input, ignores recorded step results, and verifies the weight fingerprint.
+
+### Package API and local install
+
+The package exposes an ESM root entry and bundled TypeScript declarations, so consumers do not need deep `dist` imports. Pack from the repository (`prepack` builds automatically), then install the generated tarball in the consuming project:
+
+```bash
+# In the repository: creates llm-systems-lab-0.1.0-a1.tgz
+npm pack
+
+# In the consumer: adjust the tarball path; no npm registry publication is required
+npm install /path/to/llm-systems-lab-0.1.0-a1.tgz
+```
+
+```ts
+import {
+  runExperiment,
+  type ExperimentInput,
+  type ExperimentResult,
+} from 'llm-systems-lab';
+
+const input: ExperimentInput = {
+  schemaVersion: 1,
+  seed: 7,
+  tokens: [1, 4, 2],
+  fault: 'none',
+};
+const report: ExperimentResult = await runExperiment(input);
+console.log(report.comparison.passes); // true
+```
+
+The root also exposes existing public contracts including `LightExperimentResult`, `ExperimentOptions`, `FaultMode`, `LabError`, `MODEL_SPEC`, `FAULTS`, and `PagePool`. Use `runExperiment(input, { detail: 'light', topK: 5 })` for a compact report with an inferred return type. This local-tarball example does not claim that the package has been published to the npm registry.
 
 ### The browser lab
 
@@ -315,7 +377,7 @@ The first three are identical to the correct path at position 0, so detection mu
 
 ### Verification
 
-`scripts/verify.mjs` runs eight stages serially: build, web build, TypeScript tests (235), web tests (23 across four files), Python reference tests, fixture provenance, an eleven-mutant source-mutation check, and a packed-artifact smoke test. The web build asserts the 2 MiB budget, the required CSP directives in the HTML shell, and the absence of absolute URLs in that shell; it is a required-directive check, not a proof that the policy cannot be weakened later, and the browser E2E separately asserts that every loaded resource is same-origin and that the console is error-free. Web tests fail closed if no web test file exists or the count drops. Missing components or non-zero exits fail the gate; nothing is silently skipped. Mutants count only when the build succeeds and a named test fails. The mutation runner has its own tests covering CAUGHT, MISSED, NOP, BUILD-FAIL, WRONG-FAILURE, non-unique targets, and missing targets. Negative control: `WEB_MAX_BYTES=1 node scripts/verify.mjs` must fail at the web-build stage.
+`scripts/verify.mjs` runs eight stages serially: build, web build, TypeScript tests (236), web tests (23 across four files), Python reference tests, fixture provenance, an eleven-mutant source-mutation check, and a packed-artifact smoke test. The web build asserts the 2 MiB budget, the required CSP directives in the HTML shell, and the absence of absolute URLs in that shell; it is a required-directive check, not a proof that the policy cannot be weakened later, and the browser E2E separately asserts that every loaded resource is same-origin and that the console is error-free. Web tests fail closed if no web test file exists or the count drops. Missing components or non-zero exits fail the gate; nothing is silently skipped. Mutants count only when the build succeeds and a named test fails. The mutation runner has its own tests covering CAUGHT, MISSED, NOP, BUILD-FAIL, WRONG-FAILURE, non-unique targets, and missing targets. Negative control: `WEB_MAX_BYTES=1 node scripts/verify.mjs` must fail at the web-build stage.
 
 ### Limitations
 
@@ -335,9 +397,15 @@ Use GitHub Issues for public-beta feedback; read [CONTRIBUTING.md](CONTRIBUTING.
 Turn the numerical correctness of a tiny LLM inference system into executable evidence across full-prefix decoding, incremental KV caching, fault injection, and logical paging.
 
 ### Install
+
+From a source checkout:
+
 ```sh
 npm install
+npm run build
 ```
+
+To consume the package API without a source checkout, run `npm pack` in the repository and install the resulting `llm-systems-lab-0.1.0-a1.tgz` in the consumer with `npm install /path/to/llm-systems-lab-0.1.0-a1.tgz`. Import from `llm-systems-lab`; see [Package API and local install](#package-api-and-local-install). This is a local installation flow, not a claim of npm registry publication.
 
 ### Success
 ```sh
@@ -353,7 +421,7 @@ Expected: The report identifies a divergence at position 1 and exits 1.
 
 ### Evidence and coverage boundaries
 <!-- verification-evidence:start -->
-Evidence includes a 235-test TypeScript suite (macOS: 233 passed and 2 platform-specific native-spawn cases skipped; Windows/Linux: 235 passed) with a 130-case independent NumPy fixture, 23/23 web tests, 18/18 Python tests, 11/11 mutants, and 20/20 browser E2E sections. These are regression and integration checks for the frozen tiny-decoder contract, not a proof for all inputs or a measure of model quality.
+Evidence includes a 236-test TypeScript suite (macOS: 234 passed and 2 platform-specific native-spawn cases skipped; Windows/Linux: 236 passed) with a 130-case independent NumPy fixture, 23/23 web tests, 18/18 Python tests, 11/11 mutants, and 20/20 browser E2E sections. These are regression and integration checks for the frozen tiny-decoder contract, not a proof for all inputs or a measure of model quality.
 <!-- verification-evidence:end -->
 
 ### Support status
