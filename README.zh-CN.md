@@ -16,7 +16,7 @@ npm install
 npm run build
 ```
 
-若只消费包 API，可在仓库运行 `npm pack`，再在消费项目执行 `npm install /path/to/llm-systems-lab-0.1.0-a1.tgz`，然后从 `llm-systems-lab` 导入。这是本地 tarball 安装流程，不表示已经发布到 npm registry。
+若只消费包 API，可在仓库运行 `npm pack`，再在消费项目执行 `npm install /path/to/llm-systems-lab-0.1.0-a2.tgz`，然后从 `llm-systems-lab` 导入。这是本地 tarball 安装流程，不表示已经发布到 npm registry。
 
 ```ts
 import { runExperiment, type ExperimentInput } from 'llm-systems-lab';
@@ -44,7 +44,7 @@ npm run build && node dist/src/cli.js run --seed 7 --tokens 1,4,2,8,3,9 --fault 
 <!-- verification-evidence:end -->
 
 ### 支持状态
-当前版本 0.1.0-a1 是 A3 公开测试版。支持环境：Node.js >= 22.18.0；仅在运行参考测试时需要 Python 3 与 NumPy；浏览器 E2E 需要本机 Edge 或 Chrome。维护为尽力而为，不提供 SLA 或生产支持承诺。
+当前版本 0.1.0-a2 是 A3 公开测试版。支持环境：Node.js >= 22.18.0；仅在运行参考测试时需要 Python 3 与 NumPy；浏览器 E2E 需要本机 Edge 或 Chrome。维护为尽力而为，不提供 SLA 或生产支持承诺。
 
 ### 限制
 权重未训练；分页是逻辑字节记账而非实测显存；浏览器证据来自 Windows 上的 headless Edge；页面耗时是 JavaScript 计算时间；130 个用例是回归证据而非通用正确性证明。1.0 之前 CLI 与导出接口可能变化。
