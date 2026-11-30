@@ -148,6 +148,10 @@ function stageBuild() {
     runProcess(process.execPath, [TSC, '-p', 'tsconfig.json']),
     'TypeScript build',
   );
+  requireSuccess(
+    runProcess(process.execPath, [path.join(PROJECT_ROOT, 'scripts', 'copy-oracle.mjs')]),
+    'Frozen oracle packaging',
+  );
   return { detail: 'tsc exit 0' };
 }
 
@@ -423,7 +427,8 @@ function validateTarballEntries(entries) {
     }
     if (top === 'dist' && !isDirectory) {
       const name = segments[segments.length - 1];
-      if (!name.endsWith('.js') && !name.endsWith('.d.ts')) {
+      const isFrozenOracle = relative === 'dist/oracle/reference.json';
+      if (!name.endsWith('.js') && !name.endsWith('.d.ts') && !isFrozenOracle) {
         throw new Error(`dist entry is neither JavaScript nor a declaration file: ${entry}`);
       }
     }
@@ -437,6 +442,7 @@ function validateTarballEntries(entries) {
     'package/LICENSE',
     'package/dist/src/cli.js',
     'package/dist/packages/core/index.js',
+    'package/dist/oracle/reference.json',
     'package/dist/packages/simulator/index.js',
   ]) {
     requireEntry(entries, required, required);

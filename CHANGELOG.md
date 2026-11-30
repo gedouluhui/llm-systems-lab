@@ -7,6 +7,10 @@
 
 ## Unreleased
 
+- Add typed `DecoderAdapter` / `createDecoderAdapter()` and public `auditAdapter()` for independent full/cached decoder implementations, with per-call frozen oracle inputs, post-call integrity/cardinality checks, earliest K/V-slot failure attribution, and harness-derived or explicitly adapter-declared work accounting.
+- Add offline `audit-adapter FILE` CLI support and an independent Python/PyTorch example covering all 130 NumPy oracle cases, with distinct cache-write and positional-embedding negative controls that fail at position 1.
+- Ship the frozen oracle inside packed artifacts and trigger full read-only CI on `v*` tags.
+
 ## 0.1.0-a1 — 2026-11-28
 
 - Align public governance, bilingual quickstarts, issue templates, and documentation validation.

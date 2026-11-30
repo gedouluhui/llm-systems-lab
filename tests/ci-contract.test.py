@@ -84,6 +84,11 @@ class CIContract(unittest.TestCase):
         self.assertGreater(int(job["timeout-minutes"]), 0)
         self.assertLessEqual(int(job["timeout-minutes"]), 30)
 
+    def test_version_tags_trigger_the_full_read_only_ci(self):
+        self.assertIn("tags", self.ci["on"]["push"])
+        self.assertEqual(self.ci["on"]["push"]["tags"], ["v*"])
+        self.assertEqual(self.ci["on"]["push"]["branches"], ["main"])
+
     def test_reusable_and_manual_ci_remain_read_only(self):
         self.assertEqual(set(self.ci["on"]), {"push", "pull_request", "workflow_call", "workflow_dispatch"})
         self.assertEqual(self.ci["on"]["push"]["branches"], ["main"])
@@ -195,6 +200,8 @@ class CIContract(unittest.TestCase):
                 shutil.copytree(ROOT / entry, sandbox / entry)
             for entry in ["package.json", "tsconfig.json", "tsconfig.web.json"]:
                 shutil.copy2(ROOT / entry, sandbox / entry)
+            (sandbox / "tests" / "fixtures").mkdir(parents=True)
+            shutil.copy2(ROOT / "tests" / "fixtures" / "reference.json", sandbox / "tests" / "fixtures" / "reference.json")
             env = dict(os.environ)
             for key in ["LAB_BROWSER", "WEB_MAX_BYTES", "NODE_TEST_CONTEXT"]:
                 env.pop(key, None)
@@ -225,7 +232,7 @@ class CIContract(unittest.TestCase):
         e2e_passed = sum(result["ok"] for result in e2e["results"])
         self.assertEqual(e2e_passed, len(e2e["requested"]))
         counts = {
-            "typescript": f"{typescript[1]}/{typescript[2]}",
+            "typescript": str(typescript[2]),
             "web": f"{web[1]}/{web[2]}",
             "python": python[1],
             "mutants": f"{mutants[1]}/{mutants[2]}",

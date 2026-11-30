@@ -13,13 +13,21 @@ import {
   runExperiment,
   type ExperimentResult,
 } from '../packages/core/index.js';
+import {
+  auditAdapter,
+  type AdapterAuditReport,
+  type AdapterRun,
+  type DecoderAdapter,
+} from './adapter.js';
 
 const DEMO_SEED = 7;
 const DEMO_TOKENS = [1, 4, 2, 8, 3, 9] as const;
 const MAX_REPLAY_BYTES = 1024 * 1024;
+const MAX_ADAPTER_BYTES = 32 * 1024 * 1024;
 const USAGE = [
   'usage: llm-systems-lab run --seed N --tokens 1,2,3 [--fault MODE]',
   '       llm-systems-lab replay FILE',
+  '       llm-systems-lab audit-adapter FILE',
   '       llm-systems-lab demo',
   '       llm-systems-lab --version',
   `faults: ${FAULTS.join(', ')}`,
@@ -93,7 +101,7 @@ function parseRunOptions(args: readonly string[]): RunOptions {
   return { seed, tokens, fault };
 }
 
-function printReport(report: ExperimentResult): void {
+function printReport(report: ExperimentResult | AdapterAuditReport): void {
   process.stdout.write(`${JSON.stringify(report)}\n`);
 }
 
@@ -109,9 +117,9 @@ async function commandRun(args: readonly string[]): Promise<number> {
   return report.comparison.passes ? 0 : 1;
 }
 
-function readReplayText(file: unknown): string {
+function readBoundedText(file: unknown, limit: number, label: string): string {
   if (typeof file !== 'string' || file.length === 0) {
-    throw new LabError('INPUT', `replay requires a file path\n${USAGE}`);
+    throw new LabError('INPUT', `${label} requires a file path\n${USAGE}`);
   }
   let descriptor: number;
   try {
@@ -124,7 +132,7 @@ function readReplayText(file: unknown): string {
     if (!stats.isFile()) {
       throw new LabError('INPUT', 'replay path must be a regular file');
     }
-    const buffer = Buffer.alloc(MAX_REPLAY_BYTES + 1);
+    const buffer = Buffer.alloc(limit + 1);
     let bytesRead = 0;
     while (bytesRead < buffer.length) {
       const chunk = readSync(descriptor, buffer, bytesRead, buffer.length - bytesRead, bytesRead);
@@ -133,8 +141,8 @@ function readReplayText(file: unknown): string {
       }
       bytesRead += chunk;
     }
-    if (bytesRead > MAX_REPLAY_BYTES) {
-      throw new LabError('INPUT', 'replay file exceeds 1 MiB');
+    if (bytesRead > limit) {
+      throw new LabError('INPUT', `${label} file exceeds ${Math.floor(limit / (1024 * 1024))} MiB`);
     }
     return buffer.toString('utf8', 0, bytesRead);
   } finally {
@@ -146,7 +154,7 @@ async function commandReplay(args: readonly string[]): Promise<number> {
   if (args.length !== 1) {
     throw new LabError('INPUT', `replay requires exactly one file path\n${USAGE}`);
   }
-  const text = readReplayText(args[0]);
+  const text = readBoundedText(args[0], MAX_REPLAY_BYTES, 'replay');
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -156,6 +164,29 @@ async function commandReplay(args: readonly string[]): Promise<number> {
   const report = await replayExperiment(parsed);
   printReport(report);
   return report.comparison.passes ? 0 : 1;
+}
+
+async function commandAuditAdapter(args: readonly string[]): Promise<number> {
+  if (args.length !== 1) {
+    throw new LabError('INPUT', `audit-adapter requires exactly one file path\n${USAGE}`);
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readBoundedText(args[0], MAX_ADAPTER_BYTES, 'audit-adapter'));
+  } catch (error) {
+    if (error instanceof LabError) throw error;
+    throw new LabError('INPUT', 'adapter file is not valid JSON');
+  }
+  if (typeof parsed !== 'object' || parsed === null || !('runs' in parsed)
+    || !Array.isArray(parsed.runs) || parsed.runs.length !== 130) {
+    throw new LabError('INPUT', 'adapter file must contain { runs: [...] } with 130 entries in frozen fixture order');
+  }
+  const runs = parsed.runs as AdapterRun[];
+  let index = 0;
+  const adapter: DecoderAdapter = { run: () => runs[index++]! };
+  const report = await auditAdapter(adapter);
+  printReport(report);
+  return report.ok ? 0 : 1;
 }
 
 async function commandDemo(args: readonly string[]): Promise<number> {
@@ -225,6 +256,9 @@ async function main(argv: readonly string[]): Promise<number> {
   if (command === 'replay') {
     return commandReplay(rest);
   }
+  if (command === 'audit-adapter') {
+    return commandAuditAdapter(rest);
+  }
   if (command === 'demo') {
     return commandDemo(rest);
   }
@@ -232,7 +266,7 @@ async function main(argv: readonly string[]): Promise<number> {
     process.stdout.write(`${ENGINE_VERSION}\n`);
     return 0;
   }
-  throw new LabError('INPUT', `unknown command; expected run, replay, demo, or --version\n${USAGE}`);
+  throw new LabError('INPUT', `unknown command; expected run, replay, audit-adapter, demo, or --version\n${USAGE}`);
 }
 
 try {
