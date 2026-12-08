@@ -1,6 +1,6 @@
 {
   "name": "llm-systems-lab",
-  "version": "0.1.0-a2",
+  "version": "0.1.0-a3",
   "description": "A tiny decoder that turns LLM inference correctness into executable evidence: independent NumPy reference, KV-cache faults, and a static browser lab.",
   "license": "MIT",
   "repository": {

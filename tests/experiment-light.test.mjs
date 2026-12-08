@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import ts from 'typescript';
 import { FAULTS, LabError, MODEL_SPEC } from '../dist/packages/contracts/index.js';
+import { ENGINE_VERSION } from '../dist/src/version.js';
 import * as core from '../dist/packages/core/index.js';
 
 const normalInput = (fault = 'none') => ({
@@ -136,13 +137,17 @@ test('runExperiment rejects malformed options, unknown detail, and topK in full 
   assert.equal(getterCalls, 0, 'options must be plain data, not execute accessors');
 });
 
-// Captured from the unchanged full implementation for engine version 0.1.0-a2.
+// Captured from the unchanged full implementation with the engine version normalized out.
+// The version is asserted separately below, so a release bump does not invalidate five
+// golden digests while every other byte of the result stays pinned.
+const versionFree = (value) => JSON.stringify({ ...value, engineVersion: '<engine>' });
+
 const fullJsonHashes = {
-  none: '44bb108df5c07526de828bd9fd680ab0fc712a51c119ff485af14a20fca0d28e',
-  'position-offset': 'b95b1f992404e5f2a667dd4417203abe92ba69e398d240c7f3a7896e557232fe',
-  'cache-overwrite': 'e97de8724b4b173e78e62e154fed9600ae7be1c6954c40f0070a3d11b777327e',
-  'mask-current-only': 'ea074d6fb76132ef5dea04a651d22f11d0eb9a43eb35f36dc174fcfbc47cafec',
-  'no-cache-recompute': '98573eecea7444964cf1b522c5a2d4419dec6e52bedbc9d3d57de8373052c6e6',
+  none: '3ad6334038c92a1fde4ba4e8dafa644691199d8e600136955914094a7347a403',
+  'position-offset': '8d5c08327a2fae8697b91b86cbdef1abdba9bbb1830ca1a9115c6b8904c99c8b',
+  'cache-overwrite': 'bc4b7ca6cde737b43b8e4046b6ab93f716a144e82193ce7d31e5f473ca869358',
+  'mask-current-only': 'b8b4ffdc578827be8f0c1394bf8aefb814747c5fc128f799943b214440c8bd04',
+  'no-cache-recompute': '6e7c562725c14e1fa2829575b771f8c343c16f76813fa875ee3b20ad866d91f9',
 };
 
 for (const fault of FAULTS) {
@@ -153,7 +158,8 @@ for (const fault of FAULTS) {
     assert.deepEqual(explicit, full);
     assert.equal(JSON.stringify(explicit), JSON.stringify(full));
     assert.deepEqual(await core.runExperiment(input, undefined), full);
-    assert.equal(createHash('sha256').update(JSON.stringify(full)).digest('hex'), fullJsonHashes[fault]);
+    assert.equal(createHash('sha256').update(versionFree(full)).digest('hex'), fullJsonHashes[fault]);
+    assert.equal(full.engineVersion, ENGINE_VERSION, 'result carries the current engine version');
     assert.equal(Object.hasOwn(full, 'detail'), false);
     assert.equal(Object.hasOwn(full, 'topK'), false);
   });

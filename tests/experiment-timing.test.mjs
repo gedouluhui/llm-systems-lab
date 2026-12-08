@@ -5,14 +5,19 @@ import ts from 'typescript';
 import { fileURLToPath } from 'node:url';
 import * as core from '../dist/packages/core/index.js';
 import { FAULTS } from '../dist/packages/contracts/index.js';
+import { ENGINE_VERSION } from '../dist/src/version.js';
 
 const inputFor = (fault = 'none') => ({ schemaVersion: 1, seed: 7, tokens: [1, 4, 2, 8, 3, 9], fault });
+// Same digests as tests/experiment-light.test.mjs: the engine version is normalized out
+// so a release bump does not invalidate them, and it is asserted separately below.
+const versionFree = (value) => JSON.stringify({ ...value, engineVersion: '<engine>' });
+
 const hashes = [
-  '44bb108df5c07526de828bd9fd680ab0fc712a51c119ff485af14a20fca0d28e',
-  'b95b1f992404e5f2a667dd4417203abe92ba69e398d240c7f3a7896e557232fe',
-  'e97de8724b4b173e78e62e154fed9600ae7be1c6954c40f0070a3d11b777327e',
-  'ea074d6fb76132ef5dea04a651d22f11d0eb9a43eb35f36dc174fcfbc47cafec',
-  '98573eecea7444964cf1b522c5a2d4419dec6e52bedbc9d3d57de8373052c6e6',
+  '3ad6334038c92a1fde4ba4e8dafa644691199d8e600136955914094a7347a403',
+  '8d5c08327a2fae8697b91b86cbdef1abdba9bbb1830ca1a9115c6b8904c99c8b',
+  'bc4b7ca6cde737b43b8e4046b6ab93f716a144e82193ce7d31e5f473ca869358',
+  'b8b4ffdc578827be8f0c1394bf8aefb814747c5fc128f799943b214440c8bd04',
+  '6e7c562725c14e1fa2829575b771f8c343c16f76813fa875ee3b20ad866d91f9',
 ];
 function timedRunner() {
   assert.equal(typeof core.runTimedExperiment, 'function', 'core must export runTimedExperiment');
@@ -31,7 +36,8 @@ for (const [index, fault] of FAULTS.entries()) {
       assert.ok(timed.timing.totalMs >= timed.timing.fullForwardMs + timed.timing.cachedDecoderMs);
       assert.equal(Object.hasOwn(normal, 'timing'), false);
       if (options?.detail !== 'light') {
-        assert.equal(createHash('sha256').update(JSON.stringify(timed.result)).digest('hex'), hashes[index]);
+        assert.equal(createHash('sha256').update(versionFree(timed.result)).digest('hex'), hashes[index]);
+        assert.equal(timed.result.engineVersion, ENGINE_VERSION);
       }
     }
   });
