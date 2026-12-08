@@ -51,7 +51,7 @@
 ```bash
 npm install
 npm run build
-npm test                     # 236 个测试，含 130 用例跨语言参考比对
+npm test                     # 243 个测试，含 130 用例跨语言参考比对
 
 # 人读演示：正常路径通过，三种分歧故障都在 position 1 被抓到
 node dist/src/cli.js demo
@@ -210,7 +210,7 @@ npm run e2e:web
 
 1. TypeScript 构建
 2. Web 构建：编译浏览器代码，校验 2 MiB 预算、HTML shell 中必需的 CSP 指令与无绝对 URL（这是必需的指令级检查，不是“CSP 无法被削弱”的穷举证明；同源与无控制台错误由浏览器 E2E 单独断言）
-3. 全部 TypeScript 测试（串行，236 个）
+3. 全部 TypeScript 测试（串行，243 个）
 4. Web 测试（4 个文件、23 个用例；零文件或数量下降都会失败）
 5. Python 参考自测
 6. fixture 溯源（源码哈希、模型 ID、schema、用例数）
@@ -231,10 +231,11 @@ npm run e2e:web
 
 ```text
 packages/contracts/   输入验证、模型规格、错误类型
-packages/core/        权重、数学、decoder、实验与 replay
+packages/core/        权重、数学、decoder、adapter 审计、实验与 replay
 packages/simulator/   分页记账模拟器
 apps/web/             静态教学界面（TypeScript + 原生 DOM，无框架）
-src/cli.ts            run / replay / demo
+src/cli.ts            run / replay / audit-adapter / demo
+examples/             独立 PyTorch 解码器与离线审计示例
 reference/            独立的 NumPy 实现与 fixture 生成器
 tests/                TypeScript / Web 测试与 130 用例 fixture
 scripts/              构建、静态服务器、E2E、变异检查、总验收
@@ -292,7 +293,7 @@ Real build, headless Edge 157 at 1280×900; not mockups. Environment and limits 
 ```bash
 npm install
 npm run build
-npm test                     # 236 tests, including the 130-case cross-language comparison
+npm test                     # 243 tests, including the 130-case cross-language comparison
 node dist/src/cli.js demo
 node dist/src/cli.js run --seed 7 --tokens 1,4,2,8,3,9
 node dist/src/cli.js run --seed 7 --tokens 1,4,2,8,3,9 --fault cache-overwrite
@@ -375,9 +376,35 @@ The first three are identical to the correct path at position 0, so detection mu
 
 `reference/decoder.py` is an independent NumPy implementation. `reference/generate_cases.py` produced the checked-in fixture (`tests/fixtures/reference.json`, SHA-256 `7f41810d41d84e3e10966bf343350c3de144bd7b4d51db7b9e600e66f5637020`) with 130 reserved cases, including full 64-token contexts and repeated tokens. Tests never regenerate expected answers at test time. The fixture records source digests, and `scripts/verify.mjs` recomputes them from disk.
 
+### External decoder adapter audit
+
+`auditAdapter()` accepts a typed `DecoderAdapter` from the package root. Each `AdapterRun` contains the weight fingerprint, both paths' logits and per-layer hidden states at every position, and the final flat K/V cache. The audit verifies the frozen oracle digest, checks all 130 cases at `atol=1e-5`, `rtol=1e-4`, and reports the earliest failing case/position/kind. Each adapter call receives a fresh frozen input and token copy; token integrity and expected step cardinality are checked after the call so mutation cannot reduce audited work. Final-cache failures are attributed to the earliest mismatched K/V slot. Malformed shapes, positions, fingerprints, or cache traces fail closed.
+
+```ts
+import { auditAdapter, createDecoderAdapter, createModel, type DecoderAdapter } from 'llm-systems-lab';
+
+const decoder: DecoderAdapter = createDecoderAdapter(createModel(7));
+const report = await auditAdapter(decoder); // runs every frozen seed
+console.log(report.ok, report.firstFailure, report.work.source);
+```
+
+An independent implementation can instead provide its own `run(input)`. Work accounting is either **harness-derived** from complete per-layer `cacheEvents` (`recomputeTokens=1`, read-slot totals and deterministic attention MACs), or explicitly **adapter-declared** as `work: { source: 'adapter', steps: [...] }`. Missing or mixed accounting sources are rejected. Cache traces and adapter counters are declarations, not measured runtime or GPU costs.
+
+For an offline cross-framework check, `examples/pytorch_decoder.py` independently implements full-matrix and incremental PyTorch paths, writes JSON in frozen fixture order, and invokes the local CLI (no server, network, registry, or model download):
+
+```bash
+npm run build
+python -m pip install numpy torch  # only if not already installed
+python -m unittest discover -s examples -p "test_*.py" -v
+python examples/pytorch_decoder.py --output artifacts/pytorch-adapter.json
+python examples/pytorch_decoder.py --output artifacts/pytorch-fault.json --inject cache-overwrite
+```
+
+The normal example audits 130 cases and 1,155 positions and exits 0. The injected controls use genuine mechanisms: `cache-overwrite` replaces slot 0 through K/V cache writes, while `position-offset` reads the next positional embedding after position 0. Their artifacts differ from the baseline and from each other, and each must exit 1 with `firstFailure.position === 1`. JSON submissions use `{ "runs": [AdapterRun, ...] }`; `node dist/src/cli.js audit-adapter FILE` accepts at most 32 MiB, exits 0 on agreement, 1 on numerical divergence, and 2 on invalid input. The packed package includes the frozen oracle under `dist/oracle/`.
+
 ### Verification
 
-`scripts/verify.mjs` runs eight stages serially: build, web build, TypeScript tests (236), web tests (23 across four files), Python reference tests, fixture provenance, an eleven-mutant source-mutation check, and a packed-artifact smoke test. The web build asserts the 2 MiB budget, the required CSP directives in the HTML shell, and the absence of absolute URLs in that shell; it is a required-directive check, not a proof that the policy cannot be weakened later, and the browser E2E separately asserts that every loaded resource is same-origin and that the console is error-free. Web tests fail closed if no web test file exists or the count drops. Missing components or non-zero exits fail the gate; nothing is silently skipped. Mutants count only when the build succeeds and a named test fails. The mutation runner has its own tests covering CAUGHT, MISSED, NOP, BUILD-FAIL, WRONG-FAILURE, non-unique targets, and missing targets. Negative control: `WEB_MAX_BYTES=1 node scripts/verify.mjs` must fail at the web-build stage.
+`scripts/verify.mjs` runs eight stages serially: build, web build, TypeScript tests (243), web tests (23 across four files), Python reference tests, fixture provenance, an eleven-mutant source-mutation check, and a packed-artifact smoke test. The web build asserts the 2 MiB budget, the required CSP directives in the HTML shell, and the absence of absolute URLs in that shell; it is a required-directive check, not a proof that the policy cannot be weakened later, and the browser E2E separately asserts that every loaded resource is same-origin and that the console is error-free. Web tests fail closed if no web test file exists or the count drops. Missing components or non-zero exits fail the gate; nothing is silently skipped. Mutants count only when the build succeeds and a named test fails. The mutation runner has its own tests covering CAUGHT, MISSED, NOP, BUILD-FAIL, WRONG-FAILURE, non-unique targets, and missing targets. Negative control: `WEB_MAX_BYTES=1 node scripts/verify.mjs` must fail at the web-build stage.
 
 ### Limitations
 
@@ -419,9 +446,16 @@ npm run build && node dist/src/cli.js run --seed 7 --tokens 1,4,2,8,3,9 --fault 
 ```
 Expected: The report identifies a divergence at position 1 and exits 1.
 
+### Offline PyTorch adapter check
+With Node dependencies, Python, NumPy and PyTorch already installed:
+```sh
+python examples/pytorch_decoder.py --output artifacts/pytorch-adapter.json
+```
+Expected: 130 frozen cases and 1,155 positions pass; exit 0. Add `--inject cache-overwrite` or `--inject position-offset` for a negative control that must report position 1 and exit 1. See [External decoder adapter audit](#external-decoder-adapter-audit).
+
 ### Evidence and coverage boundaries
 <!-- verification-evidence:start -->
-Evidence includes a 236-test TypeScript suite (macOS: 234 passed and 2 platform-specific native-spawn cases skipped; Windows/Linux: 236 passed) with a 130-case independent NumPy fixture, 23/23 web tests, 18/18 Python tests, 11/11 mutants, and 20/20 browser E2E sections. These are regression and integration checks for the frozen tiny-decoder contract, not a proof for all inputs or a measure of model quality.
+Evidence includes a 243-test TypeScript suite (macOS: 241 passed and 2 platform-specific native-spawn cases skipped; Windows/Linux: 243 passed) with a 130-case independent NumPy fixture, 23/23 web tests, 18/18 Python tests, 11/11 mutants, and 20/20 browser E2E sections. These are regression and integration checks for the frozen tiny-decoder contract, not a proof for all inputs or a measure of model quality.
 <!-- verification-evidence:end -->
 
 ### Support status

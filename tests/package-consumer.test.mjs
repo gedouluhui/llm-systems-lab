@@ -81,7 +81,7 @@ test('a packed tarball works as a typed root-package API in a clean consumer', {
 
   writeFileSync(path.join(consumer, 'index.mjs'), `
 import assert from 'node:assert/strict';
-import { FAULTS, LabError, MODEL_SPEC, PagePool, runExperiment } from 'llm-systems-lab';
+import { FAULTS, LabError, MODEL_SPEC, PagePool, auditAdapter, createDecoderAdapter, createModel, runExperiment } from 'llm-systems-lab';
 
 const report = await runExperiment({ schemaVersion: 1, seed: 7, tokens: [1, 4, 2], fault: 'none' });
 assert.equal(report.comparison.passes, true);
@@ -94,6 +94,12 @@ assert.ok(error instanceof Error);
 assert.equal(error.code, 'INPUT');
 const snapshot = new PagePool(16, 1).snapshot();
 assert.equal(snapshot.capacityTokens, 16);
+const adapted = await createDecoderAdapter(createModel(7)).run({
+  schemaVersion: 1, seed: 7, tokens: [1, 4, 2], fault: 'none',
+});
+assert.equal(adapted.steps.length, 3);
+assert.equal(adapted.steps[1].fullLogits.length, MODEL_SPEC.vocabSize);
+assert.equal(typeof auditAdapter, 'function');
 console.log(JSON.stringify({ passes: report.comparison.passes, steps: report.steps.length }));
 `);
   const runtime = run(process.execPath, ['index.mjs'], { cwd: consumer, label: 'root import and tiny experiment' });
@@ -103,7 +109,13 @@ console.log(JSON.stringify({ passes: report.comparison.passes, steps: report.ste
 import {
   LabError,
   PagePool,
+  auditAdapter,
+  createDecoderAdapter,
+  createModel,
   runExperiment,
+  type AdapterRun,
+  type DecoderAdapter,
+  type AdapterAuditReport,
   type ExperimentInput,
   type ExperimentOptions,
   type ExperimentResult,
@@ -121,7 +133,11 @@ const full: Promise<ExperimentResult> = runExperiment(input);
 const light: Promise<LightExperimentResult> = runExperiment(input, { detail: 'light', topK: 1 });
 const snapshot: PagePoolSnapshot = new PagePool(16, 1).snapshot();
 const error: LabError = new LabError(code, 'typed consumer error');
-void [fault, options, full, light, snapshot, error];
+const model = createModel(7);
+const decoder: DecoderAdapter = createDecoderAdapter(model);
+const adapted: Promise<AdapterRun> = Promise.resolve(decoder.run(input));
+const audit: (adapter: DecoderAdapter) => Promise<AdapterAuditReport> = auditAdapter;
+void [fault, options, full, light, snapshot, error, adapted, audit];
 `);
   writeFileSync(path.join(consumer, 'tsconfig.json'), `${JSON.stringify({
     compilerOptions: {
@@ -147,6 +163,8 @@ void [fault, options, full, light, snapshot, error];
   assert.equal(installed.type, 'module');
   assert.equal(installed.main, './dist/src/index.js');
   assert.equal(installed.types, './dist/src/index.d.ts');
+  assert.ok(existsSync(path.join(consumer, 'node_modules', 'llm-systems-lab', 'dist/oracle/reference.json')),
+    'the packed package must carry its frozen audit oracle');
   assert.deepEqual(installed.exports['.'], {
     types: './dist/src/index.d.ts',
     import: './dist/src/index.js',
