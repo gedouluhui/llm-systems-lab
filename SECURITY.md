@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the current `world-class/v2` source line for **llm-systems-lab 0.1.0-a2** is considered for fixes. Older snapshots are unsupported. This is a best-effort project with no SLA, production support, or guarantee that every reported issue will receive a fix.
+Only the current `world-class/v2` source line for **llm-systems-lab 0.1.0-a3** is considered for fixes. Older snapshots are unsupported. This is a best-effort project with no SLA, production support, or guarantee that every reported issue will receive a fix.
 
 ## Reporting a vulnerability
 

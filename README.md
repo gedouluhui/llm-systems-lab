@@ -67,7 +67,7 @@ npm run e2e:web
 `demo` 的实际输出：
 
 ```text
-llm-systems-lab 0.1.0-a2 numerical demo
+llm-systems-lab 0.1.0-a3 numerical demo
 model: tiny-decoder-v1 (untrained, deterministic weights)
 case: seed=7 tokens=1,4,2,8,3,9
 method: compare the full-prefix path against the cached path at every position
@@ -98,11 +98,11 @@ node dist/src/cli.js replay report.json
 包提供 ESM 根入口和随包分发的 TypeScript 声明；无需导入 `dist` 深层路径。先在仓库中打包（`prepack` 会自动构建），再在消费项目中安装生成的 tarball：
 
 ```bash
-# 仓库中：生成 llm-systems-lab-0.1.0-a2.tgz
+# 仓库中：生成 llm-systems-lab-0.1.0-a3.tgz
 npm pack
 
 # 消费项目中：按实际 tarball 路径安装，无需发布到 npm registry
-npm install /path/to/llm-systems-lab-0.1.0-a2.tgz
+npm install /path/to/llm-systems-lab-0.1.0-a3.tgz
 ```
 
 ```ts
@@ -313,11 +313,11 @@ npm run e2e:web              # 20 browser scenarios, isolated temporary browser 
 The package exposes an ESM root entry and bundled TypeScript declarations, so consumers do not need deep `dist` imports. Pack from the repository (`prepack` builds automatically), then install the generated tarball in the consuming project:
 
 ```bash
-# In the repository: creates llm-systems-lab-0.1.0-a2.tgz
+# In the repository: creates llm-systems-lab-0.1.0-a3.tgz
 npm pack
 
 # In the consumer: adjust the tarball path; no npm registry publication is required
-npm install /path/to/llm-systems-lab-0.1.0-a2.tgz
+npm install /path/to/llm-systems-lab-0.1.0-a3.tgz
 ```
 
 ```ts
@@ -432,7 +432,7 @@ npm install
 npm run build
 ```
 
-To consume the package API without a source checkout, run `npm pack` in the repository and install the resulting `llm-systems-lab-0.1.0-a2.tgz` in the consumer with `npm install /path/to/llm-systems-lab-0.1.0-a2.tgz`. Import from `llm-systems-lab`; see [Package API and local install](#package-api-and-local-install). This is a local installation flow, not a claim of npm registry publication.
+To consume the package API without a source checkout, run `npm pack` in the repository and install the resulting `llm-systems-lab-0.1.0-a3.tgz` in the consumer with `npm install /path/to/llm-systems-lab-0.1.0-a3.tgz`. Import from `llm-systems-lab`; see [Package API and local install](#package-api-and-local-install). This is a local installation flow, not a claim of npm registry publication.
 
 ### Success
 ```sh
@@ -459,7 +459,7 @@ Evidence includes a 243-test TypeScript suite (macOS: 241 passed and 2 platform-
 <!-- verification-evidence:end -->
 
 ### Support status
-Version 0.1.0-a2 is an A3 public beta. Supported syntax/runtime: Node.js >= 22.18.0; Python 3 with NumPy is needed only for reference tests; browser E2E requires a local Edge or Chrome installation. Maintenance is best-effort with no SLA or production-support commitment.
+Version 0.1.0-a3 is an A3 public beta. Supported syntax/runtime: Node.js >= 22.18.0; Python 3 with NumPy is needed only for reference tests; browser E2E requires a local Edge or Chrome installation. Maintenance is best-effort with no SLA or production-support commitment.
 
 ### Limitations
 Weights are untrained; paging is logical byte accounting rather than measured VRAM; browser evidence is from headless Edge on Windows; timings are JavaScript compute time; the 130 cases are regression evidence, not a universal correctness proof. CLI and export interfaces may change before 1.0.
