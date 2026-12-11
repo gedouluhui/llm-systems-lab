@@ -1,0 +1,13 @@
+$ node dist/src/cli.js demo
+llm-systems-lab 0.1.0-a3 numerical demo
+model: tiny-decoder-v1 (untrained, deterministic weights)
+case: seed=7 tokens=1,4,2,8,3,9
+method: compare the full-prefix path against the cached path at every position
+normal: PASS (firstDivergence=null)
+position-offset: DIVERGED at position 1
+cache-overwrite: DIVERGED at position 1
+mask-current-only: DIVERGED at position 1
+no-cache-recompute: PASS numerically, work O(T^2) step / O(T^3) total (21 recomputed tokens vs 6 cached steps)
+result: PASS (numerical path only; not model quality, speed, or GPU memory)
+# exit 0: four paths compared at every position
+

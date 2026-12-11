@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="846" height="346" viewBox="0 0 846 346" role="img" aria-label="llm-systems-lab: three cached paths that diverge at position 1 terminal recording">
+<title>llm-systems-lab: three cached paths that diverge at position 1</title>
+<defs><style>.t{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;font-size:13px;white-space:pre}</style></defs>
+<rect x="0.5" y="0.5" width="845" height="345" rx="10" fill="#0d1117" stroke="#30363d"/>
+<path d="M0.5 10a10 10 0 0 1 10-10h825a10 10 0 0 1 10 10v24H0.5z" fill="#161b22"/>
+<line x1="0.5" y1="34" x2="845.5" y2="34" stroke="#30363d"/>
+<circle cx="22" cy="17.0" r="5.5" fill="#ff5f56"/>
+<circle cx="40" cy="17.0" r="5.5" fill="#ffbd2e"/>
+<circle cx="58" cy="17.0" r="5.5" fill="#27c93f"/>
+<rect x="176.4" y="8" width="493.2" height="18" rx="5" fill="#0d1117"/>
+<text class="t" x="423.0" y="21.5" fill="#6e7681" text-anchor="middle" font-size="11.5">llm-systems-lab: three cached paths that diverge at position 1</text>
+<text class="t" x="20" y="62" fill="#3fb950">$ </text>
+<text class="t" x="35.7" y="62" fill="#f0f6fc" font-weight="600">node dist/src/cli.js demo</text>
+<text class="t" x="20" y="82" fill="#c9d1d9">llm-systems-lab 0.1.0-a3 numerical demo</text>
+<text class="t" x="20" y="102" fill="#c9d1d9">model: tiny-decoder-v1 (untrained, deterministic weights)</text>
+<text class="t" x="20" y="122" fill="#c9d1d9">case: seed=7 tokens=1,4,2,8,3,9</text>
+<text class="t" x="20" y="142" fill="#c9d1d9">method: compare the full-prefix path against the cached path at every position</text>
+<text class="t" x="20" y="162" fill="#3fb950">normal: PASS (firstDivergence=null)</text>
+<text class="t" x="20" y="182" fill="#c9d1d9">position-offset: DIVERGED at position 1</text>
+<text class="t" x="20" y="202" fill="#c9d1d9">cache-overwrite: DIVERGED at position 1</text>
+<text class="t" x="20" y="222" fill="#c9d1d9">mask-current-only: DIVERGED at position 1</text>
+<text class="t" x="20" y="242" fill="#3fb950">no-cache-recompute: PASS numerically, work O(T^2) step / O(T^3) total (21 recomputed tokens vs 6 cached</text>
+<text class="t" x="20" y="262" fill="#c9d1d9">    steps)</text>
+<text class="t" x="20" y="282" fill="#3fb950">result: PASS (numerical path only; not model quality, speed, or GPU memory)</text>
+<text class="t" x="20" y="302" fill="#6e7681"># exit 0: four paths compared at every position</text>
+<text class="t" x="20" y="322" fill="#c9d1d9"></text>
+</svg>

@@ -3,6 +3,11 @@
 **把“数值正确性”变成可执行证据的小型 LLM 推理系统实验室。**
 
 [![CI](https://github.com/gedouluhui/llm-systems-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/gedouluhui/llm-systems-lab/actions/workflows/ci.yml)
+
+![Recorded terminal session](docs/assets/demo.svg)
+
+*One deterministic untrained decoder, four ways to run it. The full-prefix path and the cached path agree; three plausible cache optimisations each diverge at the first cached position. The last line states what the demo does not claim. Paths shortened; every other character is the recorded output. Raw transcript: [docs/assets/demo.txt](docs/assets/demo.txt).*
+
 [在线演示](https://gedouluhui.github.io/llm-systems-lab/) · [GitHub 仓库](https://github.com/gedouluhui/llm-systems-lab)
 
 [中文](#中文) · [English](#english)
